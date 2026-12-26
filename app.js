@@ -345,7 +345,7 @@ function attempt(next, description, info, isUndo = false) {
     render()
     $('controls').focus({ preventScroll: true })
     if (window.innerWidth <= 940) $('agent').scrollIntoView({ block: 'start' })
-    $('live').textContent = stats.seats + ' seats placed. ' + stats.held + ' classes on hold.'
+    $('live').textContent = stats.seats + ' seats placed. ' + stats.held + (stats.held === 1 ? ' class on hold.' : ' classes on hold.')
   } catch (e) {
     modal('No changes made', '<p>' + esc(e.message) + '</p>')
   }
