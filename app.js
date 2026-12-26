@@ -48,30 +48,15 @@ const icon = (name, n = 17) =>
 document
   .querySelectorAll('[data-i]')
   .forEach((el) => (el.innerHTML = icon(el.dataset.i, el.dataset.i === 'spark' ? 25 : 17)))
-function drawWave() {
-  const canvas = $('wave'),
-    ctx = canvas.getContext('2d')
-  const w = (canvas.width = canvas.clientWidth * 2),
-    h = (canvas.height = canvas.clientHeight * 2)
-  for (let i = 0; i < 43; i++)
-    for (let j = 0; j < 50; j++) {
-      const u = j / 50,
-        v = i / 43,
-        x = w * (0.45 + 0.58 * u),
-        y = h * (0.81 + 0.46 * v - 0.82 * u + 0.21 * Math.sin(5.1 * u + v * 3.2))
-      ctx.fillStyle = 'rgba(171,206,255,' + (0.18 + 0.69 * v) * u + ')'
-      ctx.beginPath()
-      ctx.arc(x, y, 1.1 + 1.4 * u, 0, Math.PI * 2)
-      ctx.fill()
-    }
-}
-new ResizeObserver(drawWave).observe($('wave'))
 const samples = [
   ['drop', 'Burst pipe', 'A101 has a burst pipe. Close it from 10:00 to 12:00.'],
   ['screen', 'Projector failure', 'Projector down in B201 from 10:00 to 11:00. Room unavailable.'],
   ['zap', 'Power outage', 'Power outage in B202. Room closed from 10:00 to 12:00.'],
   ['block', 'Maintenance', 'C301 is closed from 10:00 to 11:00.'],
 ]
+const compact = window.matchMedia('(max-width: 735px)')
+let agendaMode = compact.matches
+let previousClosures = null
 let data = campusSample,
   outages = [],
   plan = null,
@@ -106,6 +91,27 @@ const readable = (d) =>
     year: 'numeric',
     timeZone: 'UTC',
   })
+function agendaList(show) {
+  const rows = data.sessions.map((s, k) => {
+    const id = show ? plan.assignments[s.id] : s.room
+    const changed = id !== s.room
+    const label = id ? esc(id) : 'On hold'
+    const name = '<strong>' + esc(s.title) + '</strong>'
+    const description = interval(s) + ' · ' + s.size + ' seats'
+    const location = (changed ? esc(s.room) + ' ' + icon('arrow', 14) : '') + label
+    const entry = act('class', '<span>' + name + '<small>' + description +
+      '</small></span><b>' + location + '</b>' + icon('right', 15),
+      'agendaItem' + (changed ? (id ? ' movedRow' : ' heldRow') : ''), k)
+    return { start: s.start, entry, changed }
+  })
+  rows.sort((a,b) => Number(b.changed) - Number(a.changed) || a.start - b.start)
+  return rows.map((row, i) =>
+    ((!i || row.changed !== rows[i-1].changed)
+      ? '<h3>' + (row.changed ? 'Affected classes' : show ? 'Unchanged classes' : 'All classes') + '</h3>'
+      : '') + row.entry
+  ).join('')
+}
+
 function board() {
   $('campusName').textContent = data.name
   $('sample').hidden = data !== campusSample && data !== labExample
@@ -118,13 +124,29 @@ function board() {
     '</b> rooms</span><i></i><span><b>' +
     data.sessions.length +
     '</b> classes</span></div>' +
+    '<div class="viewTools"><div class="seg viewMode" role="group" aria-label="Timetable layout">' +
+    '<button data-act="gridMode" aria-label="Grid view" aria-pressed="' + !agendaMode + '" class="' +
+    (!agendaMode ? 'on' : '') + '">' + icon('grid', 16) + '</button>' +
+    '<button data-act="listMode" aria-label="List view" aria-pressed="' + agendaMode + '" class="' +
+    (agendaMode ? 'on' : '') + '">' + icon('log', 17) + '</button></div>' +
     (compare
-      ? '<div class="seg">' +
+      ? '<div class="seg versions">' +
         act('original', 'Original', original ? 'on' : '') +
         act('new', approved ? 'Approved' : 'Proposed', original ? '' : 'on') +
         '</div>'
-      : '<span class="mini">' + icon('clock', 15) + ' IST</span>')
+      : '<span class="mini">' + icon('clock', 15) + ' IST</span>') + '</div>'
+  $('boardBar').querySelectorAll('.versions button').forEach((b) => {
+    b.setAttribute('aria-pressed', b.classList.contains('on'))
+  })
   const show = compare && !original
+  $('agenda').hidden = !agendaMode
+  $('agenda').innerHTML = agendaMode ? agendaList(show) : ''
+  document.querySelector('.scroll').hidden = agendaMode
+  document.querySelector('.footer').hidden = agendaMode
+  $('movedKey').hidden = !show || !data.sessions.some((s) =>
+    plan.assignments[s.id] && plan.assignments[s.id] !== s.room)
+  $('closedKey').hidden = !show
+  $('riskKey').hidden = true
   const impact = $('impact')
   impact.hidden = !show || !plan.stats.affected
   impact.innerHTML = impact.hidden ? '' : comparison()
@@ -244,7 +266,7 @@ function viewLog() {
     entries.join('') || '<p>Run the agent to inspect its decisions. The history stays in this tab.</p>',
   )
 }
-function attempt(next, description, info) {
+function attempt(next, description, info, isUndo = false) {
   const before = plan
   const started = performance.now()
   try {
@@ -312,6 +334,7 @@ function attempt(next, description, info) {
         'shield',
       )
     log.unshift({ title: 'Plan ' + (revision + 1), text: info?.text || description, steps })
+    previousClosures = isUndo ? null : outages
     outages = next
     plan = next.length ? result : null
     approved = false
@@ -320,6 +343,8 @@ function attempt(next, description, info) {
     composing = false
     draft = next.length ? '' : defaultText()
     render()
+    $('controls').focus({ preventScroll: true })
+    if (window.innerWidth <= 940) $('agent').scrollIntoView({ block: 'start' })
     $('live').textContent = stats.seats + ' seats placed. ' + stats.held + ' classes on hold.'
   } catch (e) {
     modal('No changes made', '<p>' + esc(e.message) + '</p>')
@@ -353,6 +378,36 @@ function run(text) {
   const { room, start, end } = info
   attempt([...outages, { room, start, end }], room + ' · ' + interval(info), { text })
 }
+// Preview only. A report must still pass the full checks in run().
+function previewReport() {
+  const input = $('incident')
+  const preview = $('preview')
+  if (!input || !preview) return
+  const parsed = RoomLanguage.parse(input.value, data.rooms)
+  const valid = parsed.ready && parsed.start >= 360 && parsed.end <= 1320 &&
+    !outages.some((o) => o.room === parsed.room && parsed.start < o.end && o.start < parsed.end)
+  const affected = data.sessions.filter((s) => valid && s.room === parsed.room &&
+    s.end > parsed.start && s.start < parsed.end)
+  const pending = !plan ? affected : []
+  $('riskKey').hidden = !pending.length
+  document.querySelectorAll('.event, .agendaItem').forEach((node) => {
+    const match = pending.includes(data.sessions[Number(node.dataset.k)])
+    node.classList.toggle('atRisk', match)
+    if (match) node.setAttribute('aria-describedby', 'preview')
+    else node.removeAttribute('aria-describedby')
+  })
+  const n = affected.length
+  const location = esc(parsed.room) + ' · ' + (valid ? interval(parsed) : '')
+  preview.hidden = !valid
+  preview.innerHTML = valid ? icon('clock', 15) + '<b>' + location + '</b><span>' +
+    (plan ? 'New report' : n + (n === 1 ? ' class' : ' classes') + ' affected') + '</span>' : ''
+}
+document.addEventListener('input', (e) => {
+  if (e.target.id === 'incident') {
+    $('error').hidden = true
+    previewReport()
+  }
+})
 function compose() {
   const extra = outages.length > 0
   const presets = extra ? (outages.some((o) => o.room === 'B201') ? [3, 2] : [1, 2]) : [1, 2]
@@ -366,15 +421,16 @@ function compose() {
     '</h2><p class="lead">' +
     (extra
       ? 'The agent will consider all current closures.'
-      : 'Report a closure to find new rooms without changing class times.') +
+      : 'Find a new room for each class. Keep the same start times.') +
     '</p>' +
-    '<form class="form" id="intake"><label for="incident">Incident report</label><textarea id="incident" maxlength="500" rows="3" placeholder="Include one room code and start and end times.">' +
+    '<form class="form" id="intake"><label for="incident">Incident report</label><textarea id="incident" maxlength="500" rows="2" aria-describedby="preview error" placeholder="Include one room code and start and end times.">' +
     esc(draft) +
-    '</textarea><div class="alert warn" role="alert" id="error" hidden></div><button type="submit" class="btn primary full">' +
+    '</textarea><div id="preview" aria-live="polite" hidden></div><div class="alert warn" role="alert" id="error" hidden></div><button type="submit" class="btn primary full">' +
     icon('spark', 20) +
     (extra ? 'Replan timetable' : 'Run agent') +
     '</button></form>' +
-    (extra ? act('cancel', 'Back to plan', 'rowlink') : '') +
+    (extra ? act('cancel', 'Back to plan', 'rowlink') :
+      previousClosures?.length ? act('undo', icon('reset', 15) + 'Undo removal', 'rowlink') : '') +
     (use.length
       ? '<div class="examples"><div class="row"><span class="label">Try a scenario</span>' +
         (!extra ? act('trial', 'Lab challenge ' + icon('arrow', 15), 'link challenge') : '') +
@@ -516,12 +572,16 @@ function results() {
       : !stats.held && stats.affected
         ? act('review', 'Review plan ' + icon('arrow'), 'btn primary full')
         : act('manage', 'Manage closures', 'btn full')) +
-    act('log', icon('log') + 'View agent log', 'rowlink')
+    '<div class="resultLinks">' +
+    act('log', icon('log') + 'Agent log', 'rowlink') +
+    (previousClosures !== null ? act('undo', icon('reset', 15) + 'Undo change', 'rowlink') : '') +
+    '</div>'
   )
 }
 function render() {
   board()
   $('controls').innerHTML = composing || !plan ? compose() : results()
+  previewReport()
 }
 function classInfo(s) {
   const dest = plan ? plan.assignments[s.id] : s.room,
@@ -663,6 +723,7 @@ function download(name, content, type) {
 }
 function start(d) {
   data = d
+  previousClosures = null
   outages = []
   log = []
   plan = null
@@ -825,10 +886,18 @@ document.addEventListener('click', async (e) => {
       showComposer(s.room + ' is closed from ' + time(s.start) + ' to ' + time(s.end) + '.')
       break
     }
+    case 'undo':
+      if (previousClosures !== null) attempt(previousClosures, 'Undid the last closure change.', null, true)
+      break
+    case 'listMode':
+    case 'gridMode':
     case 'original':
     case 'new':
-      original = a === 'original'
+      if (a === 'listMode' || a === 'gridMode') agendaMode = a === 'listMode'
+      else original = a === 'original'
       board()
+      previewReport()
+      $('boardBar').querySelector('[data-act="' + a + '"]').focus({ preventScroll: true })
       break
     case 'add': {
       const next = [samples[0], samples[1], samples[3], samples[2]].find(
@@ -839,6 +908,7 @@ document.addEventListener('click', async (e) => {
     }
     case 'preset':
       $('incident').value = samples[k][2]
+      previewReport()
       $('error').hidden = true
       $('incident').focus()
       break
@@ -921,8 +991,7 @@ document.addEventListener('click', async (e) => {
       break
     case 'lab':
       close()
-      start(labExample)
-      attempt(labExample.outages, 'A101 · 09:00–11:00 and A102 · 10:00–11:00')
+      runLab()
       break
     case 'reset':
       modal(
@@ -937,4 +1006,14 @@ document.addEventListener('click', async (e) => {
       break
   }
 })
-render()
+function runLab() {
+  start(labExample)
+  attempt(labExample.outages, 'A101 · 09:00–11:00 and A102 · 10:00–11:00')
+}
+compact.addEventListener('change', ({ matches }) => {
+  agendaMode = matches
+  board()
+  previewReport()
+})
+if (new URLSearchParams(location.search).get('example') === 'lab') runLab()
+else render()

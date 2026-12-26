@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="380" height="264" viewBox="0 0 380 264" fill="none">
+  <title>Campus hall with a mint location marker</title>
+  <defs>
+    <linearGradient id="lawn" x2=".65" y2="1">
+      <stop stop-color="#95a8ff"/>
+      <stop offset="1" stop-color="#7482ed"/>
+    </linearGradient>
+    <linearGradient id="roof" x1="0" y1="0" x2=".45" y2="1">
+      <stop stop-color="#989aff"/>
+      <stop offset="1" stop-color="#5754da"/>
+    </linearGradient>
+    <linearGradient id="side" x2=".6" y2="1">
+      <stop stop-color="#d5dcff"/>
+      <stop offset="1" stop-color="#b0baff"/>
+    </linearGradient>
+    <linearGradient id="mint" x1=".2" x2=".8" y2="1">
+      <stop stop-color="#afffe0"/>
+      <stop offset=".5" stop-color="#57efc5"/>
+      <stop offset="1" stop-color="#1db79f"/>
+    </linearGradient>
+    <g id="tree">
+      <path d="M-7 2l17-9 13 5L6 6z" fill="#343595" opacity=".36"/>
+      <path d="M-2-17h4V0l-2 1-2-1z" fill="#45418e"/>
+      <path d="M0-55c-8 0-16 25-14 35 2 15 26 15 28 0 2-10-6-35-14-35" fill="currentColor"/>
+      <path d="M3-54c6 9 6 36-8 44 8 4 18-2 19-10 2-9-4-29-11-34" fill="#211e88" opacity=".18"/>
+      <path d="M0-26v16m0-5 5-6m-5 2-5-6" stroke="#1e396f" stroke-width="1.5" opacity=".42"/>
+    </g>
+    <g id="mintTree">
+      <use xlink:href="#tree"/>
+      <path d="M0-55c-8 0-16 25-14 35 2 15 26 15 28 0 2-10-6-35-14-35" fill="url(#mint)"/>
+      <path d="M3-54c6 9 6 36-8 44 8 4 18-2 19-10 2-9-4-29-11-34" fill="#1e5980" opacity=".26"/>
+    </g>
+    <g id="window">
+      <path d="M0 0h8v13H0z" fill="#4c54b5"/>
+      <path d="M2 2h6v11H2z" fill="#7378ef"/>
+      <path d="M-1 13H9v2H-1z" fill="#e1e6ff"/>
+    </g>
+    <g id="row">
+      <use xlink:href="#window" x="0"/>
+      <use xlink:href="#window" x="13"/>
+      <use xlink:href="#window" x="26"/>
+      <use xlink:href="#window" x="39"/>
+      <use xlink:href="#window" x="52"/>
+    </g>
+    <g id="column">
+      <path d="M0 0h11v43H0z" fill="#bbc3ff"/>
+      <path d="M0 0h7v43H0z" fill="white"/>
+      <path d="M-2-1h15v5H-2zm0 41h15v4H-2z" fill="#f7f8ff"/>
+      <path d="M-2 4h15v2H-2z" fill="#9098e6"/>
+    </g>
+    <g id="star" fill="#cafaff"><path d="M0-8 1.6-2 7 0 1.6 1.5 0 8-1.6 1.5-7 0-1.6-2z"/></g>
+  </defs>
+  <!-- Floating campus and paths -->
+  <path d="M60 160v10q0 5 7 9l142 71q7 4 14 0l136-68q7-4 7-10v-9z" fill="#3a46bc"/>
+  <path d="M60 160v9q0 6 7 10l142 71q4 2 7 2v-14z" fill="#6472e4"/>
+  <path d="M67 155 203 87q7-4 14 0l142 71q14 6 0 13l-136 68q-7 4-14 0L67 168q-14-6 0-13Z" fill="url(#lawn)" stroke="#a5b9ff" stroke-width="2"/>
+  <path d="m66 156 144-72 148 74-143 71z" fill="#9dfbdf" opacity=".19"/>
+  <path d="m107 183 55-27 48 24-55 27zm83 31 111-55 17 8-111 56z" fill="#d8e2ff"/>
+  <path d="m108 144 109-54 131 65-114 56z" fill="#444eac" opacity=".51"/>
+  <path d="M112 93 132 83v60l-20 10z" fill="#7b83cd"/>
+  <use xlink:href="#mintTree" x="322" y="157"/>
+  <!-- Main hall -->
+  <g transform="matrix(1 -.5 0 1 240 196)">
+    <path d="M0-58h70V0H0z" fill="url(#side)"/>
+    <path d="M0-57h70v6H0z" fill="#8285d4"/>
+    <path d="M0-28h70v3H0zM0-5h70v5H0z" fill="#8994e9"/>
+    <use xlink:href="#row" x="6" y="-47"/>
+    <use xlink:href="#row" x="6" y="-22"/>
+  </g>
+  <g transform="matrix(1 .5 0 1 132 142)">
+    <path d="M0-58h108V0H0z" fill="#e5ebff"/>
+    <path d="M0-52h101V0H0z" fill="#8487da"/>
+    <path d="M42-39h20V0H42z" fill="#384194"/>
+    <path d="M51-39h2V0h-2z" fill="#abb8fb"/>
+    <path d="M0-54h108v7H0z" fill="#6262bf"/>
+  </g>
+  <path d="M112 87 202 42l54 0-90 45z" fill="#c8d3ff"/>
+  <path d="m166 87 90-45 60 56-90 45z" fill="url(#roof)"/>
+  <path d="m166 87 90-45 60 56M183 79l59 56m-41-65 59 56m-41-65 59 56m-41-65 59 56" stroke="#bdc4ff" stroke-width="2" opacity=".52"/>
+  <path d="m226 143 90-45v7l-90 45z" fill="#4246b2"/>
+  <path d="m226 143 90-45" stroke="#a3acff" stroke-width="2"/>
+  <!-- Portico and steps -->
+  <path d="m214 175 26-13v34l-26 13z" fill="#9da4ec"/>
+  <path d="m106 153 24-12 108 54-24 12z" fill="#f9fcff"/>
+  <path d="m106 153 108 54v5l-108-54z" fill="#a9b5ef"/>
+  <path d="m214 207 26-13v5l-26 13z" fill="#7988dc"/>
+  <path d="m105 166 18-9 68 34-18 9z" fill="#f7f8ff"/>
+  <path d="m105 166 68 34v4l-68-34zm6-3 68 34v3l-68-34zm6-3 68 34v3l-68-34z" fill="#98a3ee"/>
+  <path d="m173 200 6-3v-3l6-3v-2l6-3v9l-18 9z" fill="#7682d9"/>
+  <g transform="matrix(1 .5 0 1 112 154)">
+    <use xlink:href="#column" x="5" y="-47"/>
+    <use xlink:href="#column" x="33" y="-47"/>
+    <use xlink:href="#column" x="61" y="-47"/>
+    <use xlink:href="#column" x="89" y="-47"/>
+    <path d="M0-67 54-94l60 28v13H0z" fill="#fff"/>
+    <path d="m10-66 44-20 48 20z" fill="#bdc7ff"/>
+    <circle cx="55" cy="-74" r="5" fill="#6268d3"/>
+    <path d="M0-61h114v2H0z" fill="#d4dafa"/>
+    <path d="M0-54h114v6H0z" fill="#aab1f1"/>
+  </g>
+  <path d="m226 150 14-7v14l-14 7z" fill="#97a1e5"/>
+  <use xlink:href="#mintTree" x="87" y="159"/>
+  <use xlink:href="#tree" transform="translate(200 212) scale(.74)" color="#5879ea"/>
+  <use xlink:href="#mintTree" transform="translate(223 220) scale(.83)"/>
+  <use xlink:href="#tree" transform="translate(299 185) scale(.63)" color="#5666db"/>
+  <use xlink:href="#mintTree" transform="translate(337 166) scale(.68)"/>
+  <!-- Marker and glints -->
+  <ellipse cx="245" cy="65" rx="15" ry="7" fill="#303099" opacity=".45"/>
+  <ellipse cx="245" cy="64" rx="13" ry="6" stroke="#b6ffe5" stroke-width="2"/>
+  <path d="M245 61C241 57 224 39 224 28a21 21 0 1 1 42 0c0 11-17 29-21 33" fill="url(#mint)" stroke="#d0ffeb" stroke-width="2"/>
+  <circle cx="245" cy="28" r="8" fill="#265e8c"/>
+  <use xlink:href="#star" x="151" y="51"/>
+  <use xlink:href="#star" x="321" y="71"/>
+  <use xlink:href="#star" transform="translate(350 94) scale(.5)"/>
+  <circle cx="127" cy="66" r="2.3" fill="#a7b9ff"/>
+</svg>

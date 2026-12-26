@@ -10,11 +10,13 @@ RoomShift reads a short incident report, identifies affected sessions, searches 
 
 [![RoomShift timetable showing the verified recovery plan](poster.jpg)](https://deveshreddyp.github.io/RoomShift/demo.html)
 
+On a phone the timetable opens as a chronological list. Switch between the grid and list with the two view buttons. Type a closure to preview the affected classes before running the agent. **Undo change** restores the previous closures and requires fresh approval before export.
+
 ## Try the lab challenge
 
 Select **Lab challenge → Run lab challenge** in the recovery panel. Two classrooms close. Economics starts first and can go to either spare room. Python needs the computers in A103. Taking the nearest room first seats 34 students and leaves the Python group without a room. Planning both moves together seats all 64. This is a designed example.
 
-Expand **How the plans compare** below the timetable to inspect each different assignment. Both results are computed and checked on the current schedule, including after new closures and imports. Reset to the demo for the next test.
+[Open the solved lab example](https://deveshreddyp.github.io/RoomShift/?example=lab) or choose a chapter in the [captioned demo](https://deveshreddyp.github.io/RoomShift/demo.html). Expand **How the plans compare** below the timetable to inspect each different assignment. Both results are computed and checked on the current schedule, including after new closures and imports. Reset to the demo for the next test.
 
 ## A one-minute test
 

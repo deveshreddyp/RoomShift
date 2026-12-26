@@ -8,14 +8,14 @@
       name="description"
       content="Find verified room changes after a campus closure. Try the offline agent on a sample timetable or your own anonymised schedule."
     />
-    <link rel="stylesheet" href="style.css?v=2" />
+    <link rel="stylesheet" href="style.css?v=3" />
     <link rel="icon" href="data:," />
     <script defer src="campus.js"></script>
-    <script defer src="language.js?v=2"></script>
+    <script defer src="language.js?v=3"></script>
     <script defer src="planner.js"></script>
     <script defer src="exports.js"></script>
     <script defer src="comparison.js"></script>
-    <script defer src="app.js?v=2"></script>
+    <script defer src="app.js?v=3"></script>
   </head>
   <body>
     <header>
@@ -29,7 +29,7 @@
           ><button data-act="log"><i data-i="log"></i>Agent log</button>
         </nav>
         <div class="tools">
-          <a class="walk" href="demo.html"><i data-i="play"></i> Watch demo</a
+          <a class="walk" aria-label="Watch demo" href="demo.html"><i data-i="play"></i> Watch demo</a
           ><button data-act="help" aria-label="How it works">
             <i data-i="help"></i><span>How it works</span></button
           ><button class="btn" data-act="data" aria-label="Import timetable">
@@ -54,6 +54,7 @@
       <div class="work">
         <section class="board panel" aria-label="Room timetable">
           <div id="boardBar"></div>
+          <div id="agenda" hidden></div>
           <div
             class="scroll"
             tabindex="0"
@@ -63,18 +64,20 @@
           </div>
           <div id="impact" hidden></div>
           <div class="footer">
-            <span><i class="dot booked"></i>Scheduled</span><span><i class="dot moved"></i>Moved</span
-            ><span><i class="dot closed"></i>Closed</span
-            ><span class="hint"><i data-i="hand"></i> Select a class to inspect it</span>
+            <span><i class="dot booked"></i>Scheduled</span>
+            <span id="riskKey" hidden><i class="dot risk"></i>Affected</span>
+            <span id="movedKey" hidden><i class="dot moved"></i>Moved</span>
+            <span id="closedKey" hidden><i class="dot closed"></i>Closed</span>
+            <span class="hint"><i data-i="hand"></i> Select a class to inspect it</span>
           </div>
         </section>
         <aside class="panel" id="agent">
           <div class="hero">
-            <canvas aria-hidden="true" id="wave"></canvas>
-            <div class="agentName"><i data-i="spark"></i> Recovery agent</div>
-            <div class="status"><i></i>Runs on this device</div>
+            <img class="campusArt" src="campus-art.svg" alt="" width="190" height="132" />
+            <div class="agentName">Recovery agent</div>
+            <div class="status"><i></i>On this device</div>
           </div>
-          <div id="controls"></div>
+          <div id="controls" tabindex="-1"></div>
         </aside>
       </div>
       <div class="bottom">
