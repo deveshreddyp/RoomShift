@@ -125,6 +125,9 @@ function board() {
         '</div>'
       : '<span class="mini">' + icon('clock', 15) + ' IST</span>')
   const show = compare && !original
+  const impact = $('impact')
+  impact.hidden = !show || !plan.stats.affected
+  impact.innerHTML = impact.hidden ? '' : comparison()
   const times = [...data.sessions, ...outages]
   const low = Math.floor(Math.min(...times.map((x) => x.start)) / 60) * 60
   const high = Math.ceil(Math.max(...times.map((x) => x.end)) / 60) * 60
@@ -373,7 +376,9 @@ function compose() {
     '</button></form>' +
     (extra ? act('cancel', 'Back to plan', 'rowlink') : '') +
     (use.length
-      ? '<div class="examples"><span class="label">Try another scenario</span>' +
+      ? '<div class="examples"><div class="row"><span class="label">Try a scenario</span>' +
+        (!extra ? act('trial', 'Lab challenge ' + icon('arrow', 15), 'link challenge') : '') +
+        '</div>' +
         use
           .map((k) =>
             act(
@@ -398,6 +403,33 @@ function compose() {
         '</div>'
       : '')
   )
+}
+// Recompute the alternative for the current closures, including imported timetables.
+// This comparison never changes the active assignments or the export.
+function comparison() {
+  const baseline = roomBaseline({ rooms: data.rooms, sessions: data.sessions, outages })
+  if (RoomPlanner.verify(data.rooms, data.sessions, outages, baseline).length) return ''
+  const affected = changeList()
+  const total = affected.reduce((n, s) => n + s.size, 0)
+  const seats = affected.reduce((n, s) => n + (baseline[s.id] ? s.size : 0), 0)
+  const delta = plan.stats.seats - seats
+  const bar = (label, value) =>
+    '<div class="meter"><span>' + label + '</span><div><i style="width:' +
+    (100 * value / total) + '%"></i></div><b>' + value + ' / ' + total + '</b></div>'
+  const differences = affected.filter((s) => baseline[s.id] !== plan.assignments[s.id])
+  const destination = (id) => id ? esc(id) : 'On hold'
+  const rows = differences.map((s) =>
+    '<tr><th scope="row">' + esc(s.title) + ' · ' + time(s.start) + '</th><td>' +
+    destination(baseline[s.id]) + '</td><td>' + destination(plan.assignments[s.id]) + '</td></tr>'
+  ).join('')
+  return '<div class="row"><h3>Seats recovered</h3>' +
+    tag(delta ? '+' + delta + (delta === 1 ? ' seat' : ' seats') : 'Same seat count', 'ok') +
+    '</div>' + bar('Nearest first', seats) + bar('RoomShift', plan.stats.seats) +
+    '<details><summary>How the plans compare</summary>' +
+    '<p>Nearest first takes the first suitable room for each class in time order, favouring the same building and then the tightest fit. RoomShift considers all affected classes together. Both plans are checked against the same constraints.</p>' +
+    (rows ? '<table><thead><tr><th>Different moves</th><th>Nearest first</th><th>RoomShift</th></tr></thead><tbody>' +
+      rows + '</tbody></table>' : '<p>Both plans make the same room assignments.</p>') +
+    '</details>'
 }
 function results() {
   const stats = plan.stats,
@@ -450,7 +482,8 @@ function results() {
     ? '<div class="alert warn">No valid placement for every class. Select a held class to see why. Export is paused.</div>'
     : ''
   const note =
-    data === labExample && stats.seats === 64
+    data === labExample && plan.assignments.c1 === 'B201' && plan.assignments.c2 === 'A103' &&
+      outages.length === 2 && outages.every((o) => labExample.outages.includes(o))
       ? '<p class="alert ok">Moving Economics to B201 keeps the only available computer lab free for Python. A closest-room-first choice would leave 30 seats unplaced.</p>'
       : ''
   return (
@@ -732,7 +765,7 @@ function help() {
       act('trial', 'Try the lab challenge', 'btn primary full') +
       '<a href="demo.html" class="btn full">' +
       icon('play') +
-      'Watch the 72-second demo</a>',
+      'Watch the demo</a>',
   )
 }
 document.addEventListener('submit', (e) => {
@@ -879,8 +912,9 @@ document.addEventListener('click', async (e) => {
     case 'trial':
       modal(
         'Can both groups stay on time?',
-        '<p>Two rooms close. Economics can use either spare room. Python needs the computers in A103. Can the agent find space for all 64 students?</p>' +
-          '<div class="card"><h3>Why the nearest room fails</h3><p>Economics starts first. Giving it the nearest available room, A103, would leave 30 students without a lab.</p></div>' +
+        '<p>Two rooms close. Can you keep 64 students in class with only one computer lab?</p>' +
+          '<div class="card"><h3>09:00–11:00 · Economics</h3><p>34 students need a projector. Both A103 and B201 work.</p></div>' +
+          '<div class="card"><h3>10:00–11:00 · Python Lab</h3><p>30 students need computers. Only A103 has them.</p></div>' +
           '<p>Running this example replaces your current workspace with a fictional four-room timetable.</p>' +
           act('lab', 'Run lab challenge', 'btn primary full'),
       )

@@ -164,7 +164,8 @@
   const stopwords = new Set(
     'the it that this is was to please a an has from in of at by due for on be'.split(' '),
   )
-  const words = (text) => (text.toLowerCase().match(/[a-z]+/g) || []).filter((t) => !stopwords.has(t))
+  const words = (text) =>
+    (text.toLowerCase().match(/[a-z]+/g) || []).filter((t) => !stopwords.has(t))
   function features(text) {
     const terms = words(text)
     return [...new Set(terms.concat(terms.slice(1).map((term, i) => terms[i] + ' ' + term)))]
@@ -220,6 +221,48 @@
     return 60 * h + m
   }
 
+  // With only one AM/PM marker, "7:00 to 8:00 pm" might mean 1 or 13
+  // hours. Ask instead of silently picking the longer disruption.
+  function ambiguousPeriod(times, start, end) {
+    const [a, b] = times.map((t) => t[0])
+    const marked = (s) => /[ap]m$/.test(s)
+    if (marked(a) === marked(b) || a === 'noon' || b === 'noon') return false
+    const bare = marked(a) ? end : start
+    if (bare < 60 || bare >= 780) return false
+    const alternative = bare >= 720 ? bare - 720 : bare + 720
+    return marked(a) ? alternative > start : alternative < end
+  }
+
+  // Read the entire message here. The classifier's most informative clause
+  // may be the original notice, with a correction in a separate sentence.
+  function withdrawal(text) {
+    return (
+      /\b(?:ignored?|disregard(?:ed)?|withdraw(?:n)?|withdrew|retract(?:ed|ion)?|rescinded|revoked|superseded|incorrect|mistake|mistaken(?:ly)?|erroneous|void)\b/.test(
+        text,
+      ) ||
+      /\b(?:scratch that|never mind|nevermind|in error|false alarm|called off|stand down|take it back)\b/.test(
+        text,
+      )
+    )
+  }
+
+  function reversal(text) {
+    return (
+      /\b(?:open|reopen\w*|available|unblock\w*|fixed|resolv\w*|restor\w*|cancel\w*|repaired|ended|lifted|unlocked|finished|completed?|cleared|usable|operational|sorted)\b/.test(
+        text,
+      ) ||
+      /\b(?:back (?:online|in (?:use|service)|to normal)|all (?:clear|good)|as (?:normal|usual)|safe to use|ready (?:for use|to use))\b/.test(
+        text,
+      ) ||
+      /\b(?:(?:fine|ok|okay|working|free) (?:again|now)|(?:now|is|it's) (?:fine|ok|okay|working|free))\b/.test(
+        text,
+      ) ||
+      /\b(?:repairs?|maintenance|work|fix|issue|outage|leak|power) (?:(?:is|are|has|have|been|now|already) )*(?:done|over|back|stopped)\b/.test(
+        text,
+      )
+    )
+  }
+
   function parse(text, rooms) {
     let room = null,
       start = null,
@@ -260,7 +303,7 @@
     const clauses = semantic
       .split(/[.,;!]/)
       .filter((clause) => /\b(?:unavailable|unusable|close|closed|blocked|closure)\b/.test(clause))
-    const input = clauses.length ? clauses.join(' ') : semantic
+    const input = (clauses.length ? clauses.join(' ') : semantic).replace(/\b(?:today|ist)\b/g, ' ')
     // Give a direct request with a named room its object after removing IDs.
     const model = classify(input.replace(/\b(close|block)(?:\s+it)?\s*(?=$|[.,;!-])/g, '$1 room'))
     score = model.score
@@ -277,6 +320,16 @@
     }
 
     // A question, speculative report or reversal must never create a block.
+    const status = message.replace(/\s+/g, ' ')
+    const subject = room || 'the room'
+    if (withdrawal(status)) {
+      return result(
+        'uncertain',
+        'Is ' +
+          subject +
+          ' still closed? The report looks withdrawn. Enter a fresh closure to proceed.',
+      )
+    }
     if (
       /[?]|\b(?:if|possibly|possible|maybe|might|may|could|would|should|can|whether|suspect\w*|potential\w*|unsure|uncertain|perhaps|rumou?r\w*|unconfirmed|check|verify|investigate|tentative\w*|consider|propose\w*|likely|either|or|unless|guess|seems?)\b/.test(
         message,
@@ -288,14 +341,12 @@
     ) {
       return result('uncertain', 'Enter a confirmed closure, without questions or negation.')
     }
-    if (
-      /\b(?:open|reopen\w*|available|unblock\w*|fixed|resolv\w*|restor\w*|cancel\w*|repaired|ended|lifted|unlocked|finished|completed?|cleared|back online|back in service)\b/.test(
-        message,
-      )
-    ) {
+    if (reversal(status)) {
       return result(
         model.intent === 'other' ? 'other' : 'open',
-        'This sounds like a reversal or cancellation. No closure added.',
+        'Is ' +
+          subject +
+          ' still closed? The report suggests a reopening or cancellation. No changes made.',
       )
     }
     if (
@@ -311,14 +362,29 @@
     }
     if (!room) return result('uncertain', 'Enter a room code shown on the timetable.')
     if (
-      /\d|\b(?:tomorrow|yesterday|next|last|monday|tuesday|wednesday|thursday|friday|saturday|sunday|daily|weekly|every|utc|gmt)\b/.test(
+      /\b(?:tomorrow|yesterday|next|last|monday|tuesday|wednesday|thursday|friday|saturday|sunday|daily|weekly|every|utc|gmt|[ecmp][ds]t|ces?t|bst|sgt|jst|a[ew][sd]t)\b/.test(
         semantic,
       )
     ) {
-      return result('uncertain', 'Use one interval on the displayed day, in local time.')
+      return result('uncertain', 'Use one interval on the displayed day, in IST.')
     }
-    if (start === null || end === null || start >= end) {
-      return result('uncertain', 'Give one valid start and end, e.g. 10:00 to 12:00.')
+    if (
+      start === null ||
+      end === null ||
+      ambiguousPeriod(times, start, end) ||
+      times.some((t) =>
+        /(?:~|\b(?:about|around|roughly|approx(?:imately)?\.?))\s*$/.test(
+          normalized.slice(0, t.index),
+        ),
+      )
+    ) {
+      return result(
+        'uncertain',
+        'When is ' + subject + ' closed? Use exact times like 10:00–12:00 or 10 am–12 pm.',
+      )
+    }
+    if (start >= end || /\d/.test(semantic)) {
+      return result('uncertain', 'Give one start and a later end on the displayed day, in IST.')
     }
     if (model.intent === 'other') return result('other', 'This does not describe a room closure.')
     if (model.intent === 'open' && score >= 0.57)

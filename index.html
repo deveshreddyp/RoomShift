@@ -8,13 +8,14 @@
       name="description"
       content="Find verified room changes after a campus closure. Try the offline agent on a sample timetable or your own anonymised schedule."
     />
-    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="style.css?v=2" />
     <link rel="icon" href="data:," />
     <script defer src="campus.js"></script>
-    <script defer src="language.js"></script>
+    <script defer src="language.js?v=2"></script>
     <script defer src="planner.js"></script>
     <script defer src="exports.js"></script>
-    <script defer src="app.js"></script>
+    <script defer src="comparison.js"></script>
+    <script defer src="app.js?v=2"></script>
   </head>
   <body>
     <header>
@@ -60,6 +61,7 @@
           >
             <div id="board"></div>
           </div>
+          <div id="impact" hidden></div>
           <div class="footer">
             <span><i class="dot booked"></i>Scheduled</span><span><i class="dot moved"></i>Moved</span
             ><span><i class="dot closed"></i>Closed</span
@@ -78,8 +80,7 @@
       <div class="bottom">
         <span id="privacy"><i data-i="shield"></i>Local processing • No data sent</span>
         <div>
-          <button class="link" data-act="trial">Try the lab challenge</button
-          ><a href="https://github.com/deveshreddyp/RoomShift" target="_blank" rel="noopener"
+          <a href="https://github.com/deveshreddyp/RoomShift" target="_blank" rel="noopener"
             >Source <i data-i="external"></i
           ></a>
         </div>

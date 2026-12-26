@@ -1,61 +1,93 @@
 WEBVTT
 
-00:00:00.250 --> 00:00:04.250
+00:00:00.300 --> 00:00:04.630
+Two classrooms close.
+64 students need somewhere to go.
+
+00:00:04.850 --> 00:00:07.600
+In this example, giving Economics the nearest room
+
+00:00:07.600 --> 00:00:10.700
+leaves 30 students without a computer lab.
+
+00:00:10.920 --> 00:00:13.450
+RoomShift plans both moves together.
+
+00:00:13.550 --> 00:00:16.330
+Economics goes to the next building.
+
+00:00:16.500 --> 00:00:18.030
+Python gets the computers.
+
+00:00:18.030 --> 00:00:21.830
+All 64 students keep their original class times.
+
+00:00:22.300 --> 00:00:26.700
+But what if someone takes back a closure report?
+
+00:00:26.870 --> 00:00:32.220
+The agent asks for confirmation
+and leaves the timetable alone.
+
+00:00:32.850 --> 00:00:36.850
 A pipe bursts just before class.
 Two groups lose their room.
 
-00:00:04.380 --> 00:00:08.100
+00:00:36.980 --> 00:00:40.700
 Who can move, and who needs step-free access?
 
-00:00:08.390 --> 00:00:13.380
+00:00:40.990 --> 00:00:45.980
 RoomShift turns a plain-language incident report
 into a new campus timetable.
 
-00:00:13.520 --> 00:00:16.040
+00:00:46.120 --> 00:00:48.640
 This example uses fictional data.
 
-00:00:16.230 --> 00:00:20.980
+00:00:48.830 --> 00:00:53.580
 A local classifier checks whether the report
 describes a room closure.
 
-00:00:21.100 --> 00:00:25.670
+00:00:53.700 --> 00:00:58.270
 The agent extracts the room and time
 to search for replacements.
 
-00:00:26.150 --> 00:00:30.350
+00:00:58.750 --> 00:01:02.950
 The closest room has enough seats,
 but it has stairs.
 
-00:00:30.550 --> 00:00:34.380
+00:01:03.150 --> 00:01:06.980
 So the agent sends Data Systems to building B,
 
-00:00:34.460 --> 00:00:38.080
+00:01:07.060 --> 00:01:10.680
 and keeps Product Design in building A.
 
-00:00:38.450 --> 00:00:42.020
+00:01:11.050 --> 00:01:14.620
 Now the projector fails in the replacement room.
 
-00:00:42.180 --> 00:00:45.990
+00:01:14.780 --> 00:01:18.590
 Watch the agent reroute the first class to building C
 
-00:00:46.030 --> 00:00:48.770
+00:01:18.630 --> 00:01:21.370
 without changing either start time.
 
-00:00:48.950 --> 00:00:55.100
+00:01:21.550 --> 00:01:27.700
 A separate check verifies capacity, equipment,
 access, and overlapping bookings.
 
-00:00:55.350 --> 00:00:59.680
+00:01:27.950 --> 00:01:32.280
 If a class cannot fit, it goes to a person for review.
 
-00:00:59.900 --> 00:01:02.270
+00:01:32.950 --> 00:01:36.620
+Now the coordinator confirms the room has reopened.
+
+00:01:37.200 --> 00:01:39.570
 Both classes have a room.
 
-00:01:02.420 --> 00:01:05.220
+00:01:39.720 --> 00:01:42.520
 The coordinator can now approve the plan
 
-00:01:05.250 --> 00:01:08.380
+00:01:42.550 --> 00:01:45.680
 and download the calendar and notices.
 
-00:01:08.540 --> 00:01:11.760
+00:01:45.840 --> 00:01:49.060
 Nothing is sent automatically.

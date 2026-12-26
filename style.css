@@ -1195,3 +1195,78 @@ dialog .btn {
     font-size: 12px;
   }
 }
+
+.challenge {
+  font-size: 14px;
+  white-space: nowrap;
+  padding-block: 4px;
+}
+#impact {
+  padding: 14px 22px;
+  border-bottom: 1px solid var(--border);
+  background: #fbfcff;
+}
+#impact .row {
+  flex-wrap: wrap;
+}
+.meter {
+  display: grid;
+  grid-template-columns: 98px 1fr minmax(72px, auto);
+  gap: 12px;
+  align-items: center;
+  font-size: 14px;
+  font-weight: 600;
+  margin-top: 8px;
+}
+.meter b {
+  text-align: right;
+}
+.meter div {
+  border-radius: 8px;
+  background: #e8ebf5;
+  overflow: hidden;
+}
+.meter i {
+  display: block;
+  height: 10px;
+  border-radius: inherit;
+  background: #8290ad;
+}
+.meter + .meter i {
+  background: var(--ink);
+}
+#impact details {
+  color: var(--muted);
+  margin-top: 10px;
+  font-size: 14px;
+}
+#impact summary {
+  color: var(--ink);
+  font-weight: bold;
+  cursor: pointer;
+}
+#impact p {
+  margin-top: 8px;
+}
+#impact table {
+  width: 100%;
+  table-layout: fixed;
+  text-align: left;
+  border-collapse: collapse;
+  margin-top: 12px;
+  color: var(--fg);
+  overflow-wrap: anywhere;
+}
+#impact th, #impact td {
+  padding: 6px 3px;
+  border-top: 1px solid var(--border);
+}
+#impact tr > :first-child {
+  width: 42%;
+}
+@media (max-width: 470px) {
+  #impact { padding: 14px; }
+  #impact details, .meter { font-size: 13px; }
+  .meter { grid-template-columns: 80px 1fr minmax(52px, auto); gap: 6px; }
+  .examples .row { flex-wrap: wrap; }
+}

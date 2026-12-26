@@ -3,8 +3,8 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>RoomShift • 72-second demo</title>
-    <link rel="stylesheet" href="style.css" />
+    <title>RoomShift • 109-second demo</title>
+    <link rel="stylesheet" href="style.css?v=2" />
     <link rel="icon" href="data:," />
     <style>
       main {
@@ -67,48 +67,63 @@
         controls
         playsinline
         preload="metadata"
-        poster="poster.jpg"
-        src="demo.mp4"
-        aria-label="RoomShift, a campus timetable recovery agent, 72-second demo with English narration and captions"
+        poster="poster.jpg?v=2"
+        src="demo.mp4?v=2"
+        aria-label="RoomShift, a campus timetable recovery agent, 109-second demo with English narration and captions"
       ></video>
       <div class="under">
-        <h1>Two closures. Same class times.</h1>
-        <a href="demo.mp4">Open MP4 ↗</a>
+        <h1>One computer lab. Two displaced classes.</h1>
+        <a href="demo.mp4?v=2">Open MP4 ↗</a>
       </div>
       <details>
         <summary>Read the transcript</summary>
         <p>
-          A pipe bursts just before class. Two groups lose their room. Who can move, and who needs
-          step-free access?
+          Two classrooms close. 64 students need somewhere to go. In this example, giving
+          Economics the nearest room leaves 30 students without a computer lab.
         </p>
         <p>
-          RoomShift turns a plain-language incident report into a new campus timetable. This example uses
-          fictional data.
+          RoomShift plans both moves together. Economics goes to the next building. Python gets
+          the computers. All 64 students keep their original class times.
         </p>
         <p>
-          A local classifier checks whether the report describes a room closure. The agent extracts the
-          room and time to search for replacements.
+          But what if someone takes back a closure report? The agent asks for confirmation and
+          leaves the timetable alone.
         </p>
         <p>
-          The closest room has enough seats, but it has stairs. So the agent sends Data Systems to
-          building B, and keeps Product Design in building A.
+          A pipe bursts just before class. Two groups lose their room. Who can move, and who
+          needs step-free access?
         </p>
         <p>
-          Now the projector fails in the replacement room. Watch the agent reroute the first class to
-          building C without changing either start time.
+          RoomShift turns a plain-language incident report into a new campus timetable. This
+          example uses fictional data.
         </p>
         <p>
-          A separate check verifies capacity, equipment, access, and overlapping bookings. If a class
-          cannot fit, it goes to a person for review.
+          A local classifier checks whether the report describes a room closure. The agent
+          extracts the room and time to search for replacements.
         </p>
         <p>
-          <em>The coordinator removes the C301 closure.</em> Both classes have a room. The coordinator
-          can now approve the plan and download the calendar and notices. Nothing is sent automatically.
+          The closest room has enough seats, but it has stairs. So the agent sends Data Systems
+          to building B, and keeps Product Design in building A.
+        </p>
+        <p>
+          Now the projector fails in the replacement room. Watch the agent reroute the first
+          class to building C without changing either start time.
+        </p>
+        <p>
+          A separate check verifies capacity, equipment, access, and overlapping bookings. If a
+          class cannot fit, it goes to a person for review.
+        </p>
+        <p>
+          Now the coordinator confirms the room has reopened. Both classes have a room.
+        </p>
+        <p>
+          The coordinator can now approve the plan and download the calendar and notices.
+          Nothing is sent automatically.
         </p>
       </details>
       <p class="sub">
         Recorded from the working app with fictional data and highlighted controls. AI narration by
-        OpenAI Sound. <a href="demo.vtt">Caption file</a> ·
+        OpenAI Sound. <a href="demo.vtt?v=2">Caption file</a> ·
         <a href="https://github.com/deveshreddyp/RoomShift">Source code</a>
       </p>
     </main>
