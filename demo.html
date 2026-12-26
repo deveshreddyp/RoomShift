@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>RoomShift • 72-second demo</title>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="icon" href="data:," />
+    <style>
+      main {
+        width: min(100% - 30px, 1024px);
+        margin: 0 auto 3em;
+      }
+      .row {
+        padding: 20px 0;
+      }
+      video {
+        width: 100%;
+        max-height: 75vh;
+        display: block;
+        background: #0f182e;
+        border-radius: 15px;
+      }
+      summary {
+        cursor: pointer;
+        font-weight: bold;
+      }
+      .walkthrough {
+        margin-top: 16px;
+      }
+      h1 {
+        font-size: 27px;
+        margin: 0 0 10px;
+      }
+      .row .brand {
+        font-size: 22px;
+      }
+      .row a {
+        font-size: 14px;
+      }
+      p {
+        margin: 12px 0;
+      }
+      .under {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin: 14px 0;
+      }
+      .under a {
+        font-weight: bold;
+        color: var(--ink);
+        font-size: 14px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="row">
+        <a href="./" class="brand"
+          ><span class="mark"><i></i><i></i><i></i></span>RoomShift</a
+        ><a class="btn primary" href="./">Try the agent ↗</a>
+      </div>
+      <video
+        controls
+        playsinline
+        preload="metadata"
+        poster="poster.jpg"
+        src="demo.mp4"
+        aria-label="RoomShift, a campus timetable recovery agent, 72-second demo with English narration and captions"
+      ></video>
+      <div class="under">
+        <h1>Two closures. Same class times.</h1>
+        <a href="demo.mp4">Open MP4 ↗</a>
+      </div>
+      <details>
+        <summary>Read the transcript</summary>
+        <p>
+          A pipe bursts just before class. Two groups lose their room. Who can move, and who needs
+          step-free access?
+        </p>
+        <p>
+          RoomShift turns a plain-language incident report into a new campus timetable. This example uses
+          fictional data.
+        </p>
+        <p>
+          A local classifier checks whether the report describes a room closure. The agent extracts the
+          room and time to search for replacements.
+        </p>
+        <p>
+          The closest room has enough seats, but it has stairs. So the agent sends Data Systems to
+          building B, and keeps Product Design in building A.
+        </p>
+        <p>
+          Now the projector fails in the replacement room. Watch the agent reroute the first class to
+          building C without changing either start time.
+        </p>
+        <p>
+          A separate check verifies capacity, equipment, access, and overlapping bookings. If a class
+          cannot fit, it goes to a person for review.
+        </p>
+        <p>
+          <em>The coordinator removes the C301 closure.</em> Both classes have a room. The coordinator
+          can now approve the plan and download the calendar and notices. Nothing is sent automatically.
+        </p>
+      </details>
+      <p class="sub">
+        Recorded from the working app with fictional data and highlighted controls. AI narration by
+        OpenAI Sound. <a href="demo.vtt">Caption file</a> ·
+        <a href="https://github.com/deveshreddyp/RoomShift">Source code</a>
+      </p>
+    </main>
+  </body>
+</html>

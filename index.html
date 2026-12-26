@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>RoomShift • Campus timetable recovery</title>
+    <meta
+      name="description"
+      content="Find verified room changes after a campus closure. Try the offline agent on a sample timetable or your own anonymised schedule."
+    />
+    <link rel="stylesheet" href="style.css" />
+    <link rel="icon" href="data:," />
+    <script defer src="campus.js"></script>
+    <script defer src="language.js"></script>
+    <script defer src="planner.js"></script>
+    <script defer src="exports.js"></script>
+    <script defer src="app.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap bar">
+        <div class="brand">
+          <span class="mark"><i></i><i></i><i></i></span>RoomShift
+        </div>
+        <nav aria-label="Workspace">
+          <button data-act="schedule" class="active"><i data-i="grid"></i>Timetable</button
+          ><button data-act="rooms"><i data-i="door"></i>Rooms</button
+          ><button data-act="log"><i data-i="log"></i>Agent log</button>
+        </nav>
+        <div class="tools">
+          <a class="walk" href="demo.html"><i data-i="play"></i> Watch demo</a
+          ><button data-act="help" aria-label="How it works">
+            <i data-i="help"></i><span>How it works</span></button
+          ><button class="btn" data-act="data" aria-label="Import timetable">
+            <i data-i="upload"></i>Import<span> timetable</span>
+          </button>
+        </div>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="head">
+        <div>
+          <div class="eyebrow">
+            <i data-i="campus"></i><span id="campusName"></span><span id="sample">Demo data</span>
+          </div>
+          <h1>Campus timetable</h1>
+        </div>
+        <div class="date">
+          <i data-i="calendar"></i><span id="day"></span
+          ><button class="btn" data-act="reset" id="reset" hidden><i data-i="reset"></i>Reset</button>
+        </div>
+      </div>
+      <div class="work">
+        <section class="board panel" aria-label="Room timetable">
+          <div id="boardBar"></div>
+          <div
+            class="scroll"
+            tabindex="0"
+            aria-label="Schedule grid, scroll horizontally to view all hours"
+          >
+            <div id="board"></div>
+          </div>
+          <div class="footer">
+            <span><i class="dot booked"></i>Scheduled</span><span><i class="dot moved"></i>Moved</span
+            ><span><i class="dot closed"></i>Closed</span
+            ><span class="hint"><i data-i="hand"></i> Select a class to inspect it</span>
+          </div>
+        </section>
+        <aside class="panel" id="agent">
+          <div class="hero">
+            <canvas aria-hidden="true" id="wave"></canvas>
+            <div class="agentName"><i data-i="spark"></i> Recovery agent</div>
+            <div class="status"><i></i>Runs on this device</div>
+          </div>
+          <div id="controls"></div>
+        </aside>
+      </div>
+      <div class="bottom">
+        <span id="privacy"><i data-i="shield"></i>Local processing • No data sent</span>
+        <div>
+          <button class="link" data-act="trial">Try the lab challenge</button
+          ><a href="https://github.com/deveshreddyp/RoomShift" target="_blank" rel="noopener"
+            >Source <i data-i="external"></i
+          ></a>
+        </div>
+      </div>
+    </main>
+    <dialog id="dialog" aria-labelledby="heading"></dialog>
+    <div id="live" class="sr" aria-live="polite"></div>
+  </body>
+</html>
